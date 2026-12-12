@@ -1,0 +1,9 @@
+{
+  "name": "apology-card",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive apology card web page",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

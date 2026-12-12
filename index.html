@@ -1,0 +1,3099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For You — I'm Sorry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Dancing+Script:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-top: #ffeef4;
+      --bg-bottom: #ffd6e7;
+      --rose-deep: #8b1e41;
+      --rose-mid: #b23a63;
+      --rose-soft: #d97798;
+      --ink-outline: #4e2b39;
+      --pink-card: #fff6f9;
+      --pink-card-border: #f8c4d8;
+      --yes-green: #5cd68d;
+      --yes-green-hover: #47c57a;
+      --no-red: #f45b5b;
+      --no-red-hover: #e24646;
+      --cream-paper: #fffdf7;
+      --shadow-soft: 0 14px 36px rgba(178, 58, 99, 0.14);
+      --shadow-card: 0 10px 26px rgba(178, 58, 99, 0.12);
+      --font-sans: 'Nunito', 'Quicksand', 'Segoe UI Rounded', system-ui, -apple-system, sans-serif;
+      --font-serif: 'Cormorant Garamond', 'Playfair Display', Georgia, 'Times New Roman', serif;
+      --font-hand: 'Caveat', 'Segoe Script', 'Bradley Hand', 'Apple Chancery', cursive;
+      --font-cursive: 'Dancing Script', 'Segoe Script', 'Snell Roundhand', Georgia, serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: linear-gradient(160deg, var(--bg-top) 0%, #ffe3ee 48%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+      color: var(--rose-deep);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle ambient background glow & floating hearts */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .ambient-layer::before,
+    .ambient-layer::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(64px);
+      opacity: 0.55;
+    }
+
+    .ambient-layer::before {
+      width: 360px;
+      height: 360px;
+      background: #ffffff;
+      top: -110px;
+      left: -80px;
+    }
+
+    .ambient-layer::after {
+      width: 420px;
+      height: 420px;
+      background: #ffc0d9;
+      bottom: -140px;
+      right: -100px;
+    }
+
+    .ambient-heart {
+      position: absolute;
+      bottom: -36px;
+      opacity: 0;
+      animation: floatHeart linear infinite;
+      user-select: none;
+    }
+
+    @keyframes floatHeart {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) scale(0.8);
+        opacity: 0;
+      }
+      18% {
+        opacity: 0.34;
+      }
+      82% {
+        opacity: 0.25;
+      }
+      100% {
+        transform: translateY(-108vh) translateX(18px) rotate(22deg) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    /* Subtle "Show all" preview switcher in top-left corner */
+    .preview-nav {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .show-all-btn {
+      appearance: none;
+      border: 1px solid rgba(178, 58, 99, 0.2);
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--rose-mid);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(178, 58, 99, 0.1);
+      opacity: 0.78;
+      transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .show-all-btn:hover,
+    .show-all-btn[aria-expanded='true'] {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.94);
+      transform: translateY(-1px);
+    }
+
+    .preview-menu {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-width: min(90vw, 440px);
+      padding: 8px;
+      border-radius: 16px;
+      background: rgba(255, 250, 252, 0.94);
+      border: 1px solid rgba(248, 196, 216, 0.9);
+      box-shadow: 0 12px 28px rgba(139, 30, 65, 0.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transform-origin: top left;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .preview-menu[hidden] {
+      display: none;
+    }
+
+    .preview-chip {
+      appearance: none;
+      border: 1px solid #f4bfd3;
+      background: #fff3f8;
+      color: var(--rose-deep);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    }
+
+    .preview-chip:hover {
+      background: #ffdbe9;
+      transform: translateY(-1px);
+    }
+
+    .preview-chip.is-active {
+      background: var(--rose-mid);
+      border-color: var(--rose-mid);
+      color: #ffffff;
+    }
+
+    /* App Root & Screen Transitions */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: 100dvh;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      min-height: 100dvh;
+      padding: 48px 20px 28px;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      opacity: 0;
+      transform: scale(0.965);
+      transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .screen.is-active {
+      display: flex;
+    }
+
+    .screen.is-visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .screen.is-leaving {
+      opacity: 0;
+      transform: scale(0.965);
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(178, 58, 99, 0.4);
+      outline-offset: 3px;
+    }
+
+    /* =========================================================================
+       CHIBI CAT MASCOT & EXPRESSIONS
+    ========================================================================= */
+    .mascot-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: clamp(164px, 24vw, 224px);
+      height: clamp(164px, 24vw, 224px);
+      margin-bottom: 10px;
+      animation: catFloat 2.9s ease-in-out infinite;
+    }
+
+    .mascot-stage.is-jolted {
+      animation: catJolt 0.42s ease;
+    }
+
+    @keyframes catFloat {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-7px);
+      }
+    }
+
+    @keyframes catJolt {
+      0% { transform: translateY(0) rotate(0deg) scale(1); }
+      25% { transform: translateY(-6px) rotate(-4deg) scale(1.03); }
+      55% { transform: translateY(2px) rotate(4deg) scale(0.98); }
+      100% { transform: translateY(0) rotate(0deg) scale(1); }
+    }
+
+    .cat-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 12px 18px rgba(178, 58, 99, 0.13));
+    }
+
+    /* Alternating expressions on Screen 1 */
+    .cat-expr {
+      transition: opacity 0.28s ease;
+    }
+
+    .cat-pleading .expr-pleading {
+      opacity: 1;
+    }
+
+    .cat-pleading .expr-flustered {
+      opacity: 0;
+    }
+
+    .cat-flustered .expr-pleading {
+      opacity: 0;
+    }
+
+    .cat-flustered .expr-flustered {
+      opacity: 1;
+    }
+
+    /* Blink, tears, sweat drops, heart beat */
+    .cat-eye-blink {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: catBlink 4.6s infinite;
+    }
+
+    @keyframes catBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.12); }
+    }
+
+    .cat-tear-shimmer {
+      animation: tearPulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes tearPulse {
+      0%, 100% { transform: translateY(0) scale(1); opacity: 0.92; }
+      50% { transform: translateY(2.5px) scale(1.08); opacity: 1; }
+    }
+
+    .cat-sweat {
+      animation: sweatDrop 1.7s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: top center;
+    }
+
+    @keyframes sweatDrop {
+      0% { transform: translateY(-2px) scale(0.88); opacity: 0.55; }
+      50% { transform: translateY(4px) scale(1.05); opacity: 1; }
+      100% { transform: translateY(8px) scale(0.9); opacity: 0; }
+    }
+
+    .hug-heart {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: heartHugPulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes heartHugPulse {
+      0%, 100% { transform: scale(1); }
+      35% { transform: scale(1.065); }
+      65% { transform: scale(0.985); }
+    }
+
+    .sparkle-twinkle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: twinkle 2.2s ease-in-out infinite;
+    }
+
+    .sparkle-twinkle.delay {
+      animation-delay: 1.1s;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { transform: scale(0.8) rotate(0deg); opacity: 0.55; }
+      50% { transform: scale(1.15) rotate(12deg); opacity: 1; }
+    }
+
+    /* =========================================================================
+       SCREEN 1: ESCALATING APOLOGY PROMPT
+    ========================================================================= */
+    .prompt-wrap {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .apology-headline {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      color: var(--rose-deep);
+      font-size: clamp(1.5rem, 3.8vw, 2.55rem);
+      line-height: 1.24;
+      letter-spacing: -0.015em;
+      max-width: 720px;
+      margin: 8px 0 28px;
+      text-shadow: 0 2px 10px rgba(255, 255, 255, 0.75);
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .apology-headline.is-urgent {
+      color: #9e113c;
+      letter-spacing: 0.01em;
+    }
+
+    .prompt-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(14px, 3vw, 26px);
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 840px;
+    }
+
+    .btn-pill {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      line-height: 1.1;
+      white-space: nowrap;
+      transition:
+        background-color 0.24s ease,
+        transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
+        padding 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+        font-size 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+        min-width 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+        min-height 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+        border-radius 0.36s ease,
+        box-shadow 0.3s ease,
+        opacity 0.28s ease;
+    }
+
+    .btn-yes {
+      background: var(--yes-green);
+      color: #ffffff;
+      font-size: var(--yes-font, 1.2rem);
+      padding: var(--yes-pad-y, 15px) var(--yes-pad-x, 42px);
+      min-width: var(--yes-min-w, auto);
+      min-height: var(--yes-min-h, auto);
+      max-width: 92vw;
+      box-shadow: 0 10px 24px rgba(92, 214, 141, 0.38), inset 0 -3px 0 rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-yes:hover {
+      background: var(--yes-green-hover);
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 14px 30px rgba(92, 214, 141, 0.48), inset 0 -3px 0 rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-yes:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn-yes.is-final {
+      width: min(92vw, 760px);
+      min-height: clamp(160px, 32vh, 270px);
+      font-size: clamp(2.4rem, 7.5vw, 4.4rem);
+      padding: 28px 36px;
+      border-radius: 44px;
+      box-shadow: 0 20px 44px rgba(92, 214, 141, 0.45), inset 0 -5px 0 rgba(0, 0, 0, 0.08);
+      animation: finalYesPulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes finalYesPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+
+    .btn-no {
+      background: var(--no-red);
+      color: #ffffff;
+      font-size: var(--no-font, 1.2rem);
+      padding: var(--no-pad-y, 15px) var(--no-pad-x, 42px);
+      opacity: var(--no-opacity, 1);
+      box-shadow: 0 10px 24px rgba(244, 91, 91, 0.34), inset 0 -3px 0 rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-no:hover {
+      background: var(--no-red-hover);
+      transform: translateY(-2px);
+    }
+
+    .btn-no.is-gone {
+      opacity: 0;
+      transform: scale(0.2);
+      pointer-events: none;
+      width: 0;
+      min-width: 0;
+      padding: 0;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    /* =========================================================================
+       SCREEN 2: FORGIVENESS CELEBRATION & 3-GIFT HUB
+    ========================================================================= */
+    .hub-wrap {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .hub-headline {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: clamp(1.75rem, 4.2vw, 2.75rem);
+      color: var(--rose-deep);
+      margin-bottom: 14px;
+      text-shadow: 0 2px 10px rgba(255, 255, 255, 0.8);
+    }
+
+    .hub-subtitle {
+      font-family: var(--font-hand);
+      font-size: clamp(1.3rem, 2.5vw, 1.65rem);
+      color: var(--rose-mid);
+      margin-top: 2px;
+      margin-bottom: 24px;
+    }
+
+    .gift-grid {
+      width: 100%;
+      max-width: 820px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(10px, 2.5vw, 24px);
+    }
+
+    .gift-card {
+      appearance: none;
+      background: linear-gradient(180deg, #fff9fb 0%, #ffe6f0 100%);
+      border: 2px solid #f7bed4;
+      border-radius: 26px;
+      padding: clamp(16px, 2.8vw, 28px) clamp(10px, 2vw, 20px) clamp(14px, 2.4vw, 22px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 1.8vw, 16px);
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s ease,
+        border-color 0.28s ease,
+        background 0.28s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gift-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.75), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.28s ease;
+      pointer-events: none;
+    }
+
+    .gift-card:hover {
+      transform: translateY(-9px) scale(1.03);
+      border-color: #ef8cb4;
+      box-shadow: 0 20px 38px rgba(235, 92, 146, 0.28), 0 0 24px rgba(255, 168, 204, 0.45);
+    }
+
+    .gift-card:hover::after {
+      opacity: 1;
+    }
+
+    .gift-card:hover .gift-box-svg {
+      transform: translateY(-4px) rotate(-2deg) scale(1.05);
+    }
+
+    .gift-box-svg {
+      width: clamp(72px, 13vw, 122px);
+      height: clamp(72px, 13vw, 122px);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      filter: drop-shadow(0 8px 14px rgba(178, 58, 99, 0.16));
+    }
+
+    .gift-label {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: clamp(0.88rem, 2vw, 1.18rem);
+      letter-spacing: 0.08em;
+      color: var(--rose-deep);
+    }
+
+    .gift-sublabel {
+      font-family: var(--font-hand);
+      font-size: clamp(0.95rem, 1.8vw, 1.18rem);
+      color: var(--rose-mid);
+      margin-top: -6px;
+    }
+
+    /* Confetti Hearts on YES click */
+    .burst-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 80;
+      animation: burstFly 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes burstFly {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1.25) rotate(var(--brot));
+      }
+    }
+
+    /* Shared Pink Return Button */
+    .btn-back-pink {
+      appearance: none;
+      border: 2px solid #f5a9c7;
+      background: linear-gradient(180deg, #ff8ab5 0%, #f0679b 100%);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.03em;
+      padding: 12px 34px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(240, 103, 155, 0.3), inset 0 -2px 0 rgba(0, 0, 0, 0.08);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+    }
+
+    .btn-back-pink:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 14px 28px rgba(240, 103, 155, 0.38);
+      filter: brightness(1.03);
+    }
+
+    .btn-back-pink:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    /* =========================================================================
+       GIFT 1: CAPTURED MEMORIES (PHOTO SCRAPBOOK)
+    ========================================================================= */
+    .scrapbook-wrap {
+      width: 100%;
+      max-width: 1140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .scrapbook-spread {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) auto minmax(220px, 1fr);
+      align-items: center;
+      justify-items: center;
+      gap: clamp(18px, 3vw, 34px);
+    }
+
+    .polaroid-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .polaroid-cluster {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+      padding: 8px 4px;
+    }
+
+    .polaroid-card {
+      position: relative;
+      width: clamp(162px, 16.5vw, 202px);
+      background: #ffffff;
+      padding: 9px 9px 27px;
+      border-radius: 4px;
+      box-shadow: 0 12px 26px rgba(139, 30, 65, 0.16), 0 2px 6px rgba(0, 0, 0, 0.05);
+      border: 1px solid rgba(245, 210, 223, 0.9);
+      transform: rotate(var(--tilt, -4deg));
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+      cursor: pointer;
+    }
+
+    .polaroid-card::before {
+      content: '';
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 58px;
+      height: 18px;
+      background: rgba(255, 196, 218, 0.72);
+      border-radius: 2px;
+      box-shadow: 0 1px 3px rgba(139, 30, 65, 0.08);
+      pointer-events: none;
+    }
+
+    .polaroid-card:nth-child(2) {
+      margin-left: 24px;
+    }
+
+    .polaroid-cluster.is-right .polaroid-card:nth-child(1) {
+      margin-left: 20px;
+    }
+
+    .polaroid-cluster.is-right .polaroid-card:nth-child(2) {
+      margin-left: -14px;
+    }
+
+    .polaroid-card:hover {
+      transform: rotate(0deg) translateY(-6px) scale(1.06);
+      box-shadow: 0 20px 36px rgba(139, 30, 65, 0.24);
+      z-index: 6;
+    }
+
+    .photo-slot {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 2px;
+      overflow: hidden;
+      background: #ffeef4;
+      position: relative;
+    }
+
+    .photo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 25%;
+      display: block;
+      transition: transform 0.38s ease;
+    }
+
+    .polaroid-card:hover .photo-slot img,
+    .strip-frame:hover img {
+      transform: scale(1.08);
+    }
+
+    .polaroid-note {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 6px;
+      font-family: var(--font-hand);
+      font-size: 0.98rem;
+      color: var(--rose-mid);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .scrapbook-caption {
+      font-family: var(--font-hand);
+      font-size: clamp(1.45rem, 2.4vw, 1.8rem);
+      font-weight: 700;
+      color: var(--rose-deep);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Center Twin 4-Photo Photobooth Strips */
+    .photobooth-pair {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 1.8vw, 20px);
+    }
+
+    .photobooth-strip {
+      background: #fffdfd;
+      padding: 9px 9px 14px;
+      border-radius: 8px;
+      border: 1px solid #f4cad9;
+      box-shadow: 0 14px 30px rgba(139, 30, 65, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      width: clamp(114px, 11.8vw, 136px);
+      transform: rotate(var(--strip-tilt, -2deg));
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+    }
+
+    .photobooth-strip:hover {
+      transform: rotate(0deg) translateY(-6px) scale(1.03);
+      box-shadow: 0 22px 40px rgba(139, 30, 65, 0.24);
+      z-index: 5;
+    }
+
+    .strip-frame {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 3px;
+      overflow: hidden;
+      background: #ffeef4;
+      cursor: pointer;
+    }
+
+    .strip-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 25%;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .strip-footer {
+      font-family: var(--font-hand);
+      font-size: 0.92rem;
+      color: var(--rose-soft);
+      text-align: center;
+      letter-spacing: 0.04em;
+      padding-top: 2px;
+    }
+
+    .scrapbook-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-top: 4px;
+    }
+
+    .scrapbook-title {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 600;
+      font-size: clamp(1.8rem, 3.6vw, 2.55rem);
+      color: var(--rose-deep);
+      letter-spacing: 0.01em;
+    }
+
+    /* Quick Lightbox Modal for tapping any scrapbook photo */
+    .photo-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(78, 43, 57, 0.56);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+
+    .photo-lightbox.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .lightbox-card {
+      background: #ffffff;
+      padding: 14px 14px 44px;
+      border-radius: 8px;
+      max-width: min(90vw, 420px);
+      width: 100%;
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.28);
+      position: relative;
+      transform: scale(0.92);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .photo-lightbox.is-open .lightbox-card {
+      transform: scale(1);
+    }
+
+    .lightbox-card img {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      background: #fff7fa;
+      border-radius: 4px;
+      display: block;
+    }
+
+    .lightbox-caption {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 10px;
+      text-align: center;
+      font-family: var(--font-hand);
+      font-size: 1.35rem;
+      color: var(--rose-deep);
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: -12px;
+      right: -12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      background: var(--rose-mid);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    /* =========================================================================
+       GIFT 2: SONG PLAYER ("A song that reminds me of us")
+    ========================================================================= */
+    .song-wrap {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .song-heading {
+      font-family: var(--font-cursive);
+      font-weight: 700;
+      font-size: clamp(2rem, 4.8vw, 3.1rem);
+      color: #b52b5b;
+      text-align: center;
+      line-height: 1.18;
+      text-shadow: 0 2px 10px rgba(255, 255, 255, 0.75);
+    }
+
+    .player-card {
+      width: 100%;
+      background: rgba(255, 249, 252, 0.92);
+      border: 2px solid #f7c2d6;
+      border-radius: 30px;
+      padding: clamp(18px, 3vw, 30px);
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      grid-template-columns: minmax(220px, 0.95fr) minmax(260px, 1.25fr);
+      gap: clamp(20px, 3vw, 34px);
+      align-items: center;
+    }
+
+    /* Left Panel: Vinyl Record */
+    .vinyl-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .vinyl-stage {
+      position: relative;
+      width: clamp(200px, 26vw, 272px);
+      height: clamp(200px, 26vw, 272px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vinyl-disc {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at center,
+          transparent 0 35%,
+          rgba(255, 255, 255, 0.06) 35.5%,
+          transparent 36.5%,
+          rgba(255, 255, 255, 0.05) 45%,
+          transparent 46%,
+          rgba(255, 255, 255, 0.055) 56%,
+          transparent 57%,
+          rgba(255, 255, 255, 0.045) 68%,
+          transparent 69%,
+          rgba(255, 255, 255, 0.06) 81%,
+          transparent 82%,
+          rgba(255, 255, 255, 0.05) 93%,
+          transparent 94%),
+        conic-gradient(
+          from 25deg,
+          #18141a 0deg,
+          #2c2530 42deg,
+          #161218 90deg,
+          #2a222d 150deg,
+          #141116 215deg,
+          #2e2733 265deg,
+          #18141a 360deg
+        );
+      box-shadow:
+        0 18px 34px rgba(56, 23, 38, 0.28),
+        inset 0 0 0 3px rgba(255, 255, 255, 0.07);
+      animation: vinylSpin 5.5s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .vinyl-disc.is-spinning {
+      animation-play-state: running;
+    }
+
+    @keyframes vinylSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-grooves {
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      background: repeating-radial-gradient(
+        circle at center,
+        rgba(255, 255, 255, 0.03) 0px,
+        rgba(255, 255, 255, 0.03) 1px,
+        transparent 1px,
+        transparent 5px
+      );
+      pointer-events: none;
+    }
+
+    .vinyl-label {
+      position: relative;
+      z-index: 2;
+      width: 42%;
+      height: 42%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #ffdbe9 0%, #ffb5d2 62%, #f495bc 100%);
+      border: 3px solid #ffeef5;
+      box-shadow: inset 0 0 0 1px rgba(178, 58, 99, 0.18), 0 2px 8px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .vinyl-label-title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: clamp(0.65rem, 1.15vw, 0.85rem);
+      line-height: 1.12;
+      color: var(--rose-deep);
+      max-width: 100%;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .vinyl-spindle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: #fff6f9;
+      border: 2px solid #964966;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    .vinyl-tonearm {
+      position: absolute;
+      top: -6px;
+      right: -2px;
+      width: 68px;
+      height: 92px;
+      pointer-events: none;
+      transform-origin: 50px 16px;
+      transform: rotate(-16deg);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 4;
+    }
+
+    .vinyl-stage.is-playing .vinyl-tonearm {
+      transform: rotate(3deg);
+    }
+
+    .vinyl-status {
+      font-family: var(--font-hand);
+      font-size: 1.15rem;
+      color: var(--rose-mid);
+    }
+
+    /* Right Panel: YouTube Embed + Custom Pink Media Bar */
+    .media-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .yt-frame-shell {
+      background: #ffe8f1;
+      border: 1.5px solid #f7bfd4;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(178, 58, 99, 0.1);
+    }
+
+    .yt-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: linear-gradient(90deg, #ffe2ee 0%, #ffd3e4 100%);
+      border-bottom: 1px solid #f6bed3;
+    }
+
+    .yt-track-meta {
+      min-width: 0;
+      text-align: left;
+    }
+
+    .yt-track-title {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--rose-deep);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .yt-track-artist {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--rose-mid);
+    }
+
+    .yt-badge {
+      flex-shrink: 0;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: #e95389;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+    }
+
+    .yt-player-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(135deg, #2d1b24 0%, #4b2638 100%);
+      overflow: hidden;
+    }
+
+    .yt-player-box iframe,
+    #ytPlayerMount {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .yt-fallback-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px;
+      text-align: center;
+      background: radial-gradient(circle at top, #5f2d43 0%, #311723 100%);
+      color: #ffeaf2;
+    }
+
+    .yt-fallback-play {
+      appearance: none;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      border-radius: 50%;
+      transition: transform 0.2s ease;
+    }
+
+    .yt-fallback-play:hover {
+      transform: scale(1.08);
+    }
+
+    .yt-fallback-overlay[hidden] {
+      display: none;
+    }
+
+    .yt-fallback-note {
+      font-size: 0.84rem;
+      opacity: 0.88;
+      max-width: 280px;
+      line-height: 1.4;
+    }
+
+    .yt-open-link {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #ffd3e4;
+      text-decoration: underline;
+    }
+
+    /* Custom Pink Media Bar */
+    .pink-media-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(180deg, #ffe9f2 0%, #ffd9e8 100%);
+      border: 1.5px solid #f4b7cf;
+      border-radius: 999px;
+      padding: 10px 16px 10px 12px;
+      box-shadow: 0 8px 20px rgba(178, 58, 99, 0.12);
+    }
+
+    .play-pause-btn {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(180deg, #ff7eb0 0%, #eb4d89 100%);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(235, 77, 137, 0.35);
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .play-pause-btn:hover {
+      transform: scale(1.06);
+      filter: brightness(1.05);
+    }
+
+    .progress-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .progress-track {
+      position: relative;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid #f3b5cd;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff99c0 0%, #eb4d89 100%);
+      transition: width 0.18s linear;
+    }
+
+    .progress-times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--rose-mid);
+      padding: 0 2px;
+    }
+
+    /* =========================================================================
+       GIFT 3: LOVE LETTER WITH LIPSTICK KISS MARKS
+    ========================================================================= */
+    .screen-letter {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kiss-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .kiss-mark {
+      position: absolute;
+      width: clamp(54px, 7.5vw, 96px);
+      height: auto;
+      opacity: var(--k-op, 0.78);
+      transform: rotate(var(--k-rot, -15deg));
+      filter: drop-shadow(0 4px 10px rgba(178, 30, 65, 0.14));
+    }
+
+    .letter-wrap {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .stationery-card {
+      width: 100%;
+      background: var(--cream-paper);
+      background-image:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 33px,
+          rgba(235, 180, 198, 0.24) 34px
+        );
+      border: 2px solid #f1c6d5;
+      border-radius: 22px;
+      padding: clamp(24px, 4vw, 42px) clamp(24px, 5vw, 50px);
+      box-shadow:
+        0 20px 44px rgba(139, 30, 65, 0.15),
+        inset 0 0 0 8px #fffaf3,
+        inset 0 0 0 9px rgba(241, 198, 213, 0.55);
+      position: relative;
+      text-align: left;
+    }
+
+    .letter-greeting {
+      font-family: var(--font-cursive);
+      font-weight: 700;
+      font-size: clamp(2rem, 4.2vw, 2.7rem);
+      color: var(--rose-deep);
+      margin-bottom: 18px;
+    }
+
+    .letter-body {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      font-family: var(--font-serif);
+      font-size: clamp(1.14rem, 2.2vw, 1.32rem);
+      line-height: 1.7;
+      color: #542838;
+    }
+
+    .letter-signoff-wrap {
+      margin-top: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    .letter-signoff {
+      font-family: var(--font-cursive);
+      font-weight: 700;
+      font-size: clamp(1.75rem, 3.6vw, 2.3rem);
+      color: var(--rose-deep);
+    }
+
+    .letter-signature {
+      font-family: var(--font-hand);
+      font-size: 1.35rem;
+      color: var(--rose-mid);
+      margin-top: 2px;
+    }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS (Tablet, Landscape & Mobile)
+    ========================================================================= */
+    @media (max-width: 960px) {
+      .scrapbook-spread {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+
+      .polaroid-cluster {
+        flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 18px;
+      }
+
+      .polaroid-card:nth-child(2),
+      .polaroid-cluster.is-right .polaroid-card:nth-child(1),
+      .polaroid-cluster.is-right .polaroid-card:nth-child(2) {
+        margin-left: 0;
+      }
+
+      .player-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .screen {
+        padding: 58px 14px 32px;
+      }
+
+      .gift-grid {
+        gap: 10px;
+      }
+
+      .gift-card {
+        border-radius: 20px;
+        padding: 14px 8px 12px;
+      }
+
+      .gift-sublabel {
+        font-size: 0.86rem;
+      }
+
+      .polaroid-card {
+        width: clamp(140px, 42vw, 180px);
+        padding: 8px 8px 26px;
+      }
+
+      .photobooth-strip {
+        width: clamp(132px, 41vw, 155px);
+        padding: 8px 8px 14px;
+      }
+
+      .kiss-mark {
+        width: 48px;
+        opacity: 0.62;
+      }
+    }
+
+    @media (max-width: 340px) {
+      .gift-grid {
+        grid-template-columns: 1fr;
+        max-width: 240px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================================================================
+       PERSONALIZATION CONFIG — Edit anything here to customize the app!
+  ========================================================================= -->
+  <script>
+    const APOLOGY_CONFIG = {
+      // 1. Recipient & Sender
+      recipientName: 'Janeel',
+      senderName: 'Migo',
+
+      // 2. Screen 1: Two-step Apology Flow & Escalating Prompts
+      // initialPrompt: clicking YES moves to prompts[0] ("can you forgive me?"),
+      // clicking NO means not mad -> opens the Celebration & 3-Gift Hub.
+      // Once on "can you forgive me?", clicking YES opens the hub and clicking NO
+      // escalates through prompts[1..5].
+      screen1: {
+        initialPrompt: 'still mad at me mahal?',
+        prompts: [
+          'can you forgive me?',
+          "I'll never do it again baby ko",
+          'You know you wanna forgive me',
+          'Look how big YES is getting...',
+          'At this point, NO is barely an option',
+          'JUST PRESS YES ALREADY'
+        ],
+        yesLabel: 'YES',
+        noLabel: 'NO'
+      },
+
+      // 3. Screen 2: Forgiveness Celebration & 3-Gift Hub
+      screen2: {
+        headline: "I knew you'd say yes",
+        subtitle: 'I put together three little things just for you...',
+        gifts: [
+          { id: 'gift1', label: 'GIFT 1', hint: 'memories' },
+          { id: 'gift2', label: 'GIFT 2', hint: 'our song' },
+          { id: 'gift3', label: 'GIFT 3', hint: 'a letter' }
+        ]
+      },
+
+      // 4. Gift 1: Photo Scrapbook
+      // Replace any `src` with your own image URL or local path (e.g. './photos/pic1.jpg').
+      // Leave `src` as '' to display the built-in pastel SVG placeholder illustration.
+      scrapbook: {
+        title: 'Captured memories',
+        leftCaption: 'memories with you',
+        rightCaption: 'us, in frames',
+        leftPolaroids: [
+          { src: './images/me/IMG_20261128_192933_573 (1).jpg', note: 'thinking of you', alt: 'Photo of Migo 1' },
+          { src: './images/me/Messenger_creation_44814DD8-2244-442B-A714-F11D623C56FB (1).jpeg', note: 'always yours', alt: 'Photo of Migo 2' }
+        ],
+        centerStrips: [
+          [
+            { src: './images/us/us1.jpg', alt: 'Us together 1' },
+            { src: './images/us/us2.jpg', alt: 'Us together 2' },
+            { src: './images/us/us3.jpg', alt: 'Us together 3' },
+            { src: './images/us/us4.jpg', alt: 'Us together 4' }
+          ],
+          [
+            { src: './images/us/us5.jpg', alt: 'Us together 5' },
+            { src: './images/us/us6.jpg', alt: 'Us together 6' },
+            { src: './images/us/us7.jpg', alt: 'Us together 7' },
+            { src: './images/us/us8.jpg', alt: 'Us together 8' }
+          ]
+        ],
+        rightPolaroids: [
+          { src: './images/me/received_27749247134760965.jpeg', note: 'only for you', alt: 'Photo of Migo 3' },
+          { src: './images/me/Snapchat-72849558 (1).jpg', note: 'miss you baby', alt: 'Photo of Migo 4' }
+        ]
+      },
+
+      // 5. Gift 2: Song Player
+      // Paste any YouTube link or 11-character video ID into `youtubeUrl`.
+      // Optionally set `audioUrl` to an MP3/OGG path if you prefer a direct audio file.
+      song: {
+        heading: 'A song that reminds me of us',
+        title: 'Our Song',
+        artist: 'For Janeel',
+        youtubeUrl: 'https://youtu.be/MVrPhW8933U',
+        audioUrl: '',
+        fallbackDurationSeconds: 96
+      },
+
+      // 6. Gift 3: Love Letter
+      loveLetter: {
+        greetingPrefix: 'For my baby,',
+        paragraphs: [
+          "I'm so sorry for all the things I've done that made you feel less loved.",
+          "Just know that I'm still getting better each day and learning how to love you.",
+          "I love you very much, baby kooo. I'm sorry again."
+        ],
+        signOff: 'Sincerely yours,'
+      }
+    };
+  </script>
+
+  <!-- Subtle Floating Background Hearts -->
+  <div class="ambient-layer" id="ambientLayer" aria-hidden="true"></div>
+
+  <!-- Top-left Subtle "Show all" Preview Bar -->
+  <nav class="preview-nav" aria-label="Screen preview navigation">
+    <button
+      type="button"
+      class="show-all-btn"
+      id="showAllBtn"
+      aria-expanded="false"
+      aria-controls="previewMenu"
+    >
+      Show all
+    </button>
+    <div class="preview-menu" id="previewMenu" hidden>
+      <button type="button" class="preview-chip is-active" data-target="screen1">1. Apology</button>
+      <button type="button" class="preview-chip" data-target="screen2">2. Gifts Hub</button>
+      <button type="button" class="preview-chip" data-target="gift1">Gift 1: Scrapbook</button>
+      <button type="button" class="preview-chip" data-target="gift2">Gift 2: Song</button>
+      <button type="button" class="preview-chip" data-target="gift3">Gift 3: Letter</button>
+    </div>
+  </nav>
+
+  <main class="app-shell">
+    <!-- =====================================================================
+         SCREEN 1: ESCALATING APOLOGY PROMPT
+    ====================================================================== -->
+    <section class="screen is-active is-visible" id="screen1" aria-label="Apology Prompt">
+      <div class="prompt-wrap">
+        <!-- Crying / Flustered Chibi Cat Doodle -->
+        <div class="mascot-stage cat-pleading" id="screen1Cat" aria-hidden="true">
+          <svg class="cat-svg" viewBox="0 0 220 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Soft shadow on ground -->
+            <ellipse cx="110" cy="191" rx="58" ry="10" fill="#efbfd2" opacity="0.55" />
+
+            <!-- Chibi Body & Clasped Paws -->
+            <path
+              d="M68 136 C58 150 58 176 76 184 C94 191 126 191 144 184 C162 176 162 150 152 136 Z"
+              fill="#ffffff"
+              stroke="#4e2b39"
+              stroke-width="4"
+              stroke-linejoin="round"
+            />
+            <!-- Little Tail -->
+            <path
+              d="M153 166 C176 165 186 150 177 139 C171 132 161 138 164 147"
+              fill="none"
+              stroke="#4e2b39"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+            <!-- Left & Right Ears -->
+            <path
+              d="M52 72 L45 30 C44 24 51 20 56 24 L86 48 Z"
+              fill="#ffffff"
+              stroke="#4e2b39"
+              stroke-width="4"
+              stroke-linejoin="round"
+            />
+            <path d="M56 61 L52 36 L75 51 Z" fill="#ffc4da" />
+
+            <path
+              d="M168 72 L175 30 C176 24 169 20 164 24 L134 48 Z"
+              fill="#ffffff"
+              stroke="#4e2b39"
+              stroke-width="4"
+              stroke-linejoin="round"
+            />
+            <path d="M164 61 L168 36 L145 51 Z" fill="#ffc4da" />
+
+            <!-- Round Chibi Head -->
+            <ellipse
+              cx="110"
+              cy="97"
+              rx="67"
+              ry="56"
+              fill="#ffffff"
+              stroke="#4e2b39"
+              stroke-width="4"
+            />
+
+            <!-- Subtle Head Fur Tuft -->
+            <path
+              d="M101 42 Q108 32 112 41 Q117 34 120 43"
+              fill="#ffffff"
+              stroke="#4e2b39"
+              stroke-width="3.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+
+            <!-- Whiskers -->
+            <path d="M40 94 L57 97 M38 106 L57 105" stroke="#4e2b39" stroke-width="2.8" stroke-linecap="round" />
+            <path d="M180 94 L163 97 M182 106 L163 105" stroke="#4e2b39" stroke-width="2.8" stroke-linecap="round" />
+
+            <!-- EXPRESSION A: Watery Pleading Eyes -->
+            <g class="cat-expr expr-pleading">
+              <!-- Soft Pink Blush -->
+              <ellipse cx="67" cy="111" rx="13" ry="7.5" fill="#ff9ec2" opacity="0.78" />
+              <ellipse cx="153" cy="111" rx="13" ry="7.5" fill="#ff9ec2" opacity="0.78" />
+
+              <!-- Worried Upturned Eyebrows -->
+              <path d="M67 74 Q78 70 87 77" stroke="#4e2b39" stroke-width="3.2" stroke-linecap="round" />
+              <path d="M153 74 Q142 70 133 77" stroke="#4e2b39" stroke-width="3.2" stroke-linecap="round" />
+
+              <!-- Big Glossy Puppy-Cat Eyes -->
+              <g class="cat-eye-blink">
+                <circle cx="80" cy="95" r="12" fill="#432330" />
+                <circle cx="76" cy="90" r="4.5" fill="#ffffff" />
+                <circle cx="84.5" cy="99" r="2.2" fill="#ffffff" />
+
+                <circle cx="140" cy="95" r="12" fill="#432330" />
+                <circle cx="136" cy="90" r="4.5" fill="#ffffff" />
+                <circle cx="144.5" cy="99" r="2.2" fill="#ffffff" />
+              </g>
+
+              <!-- Watery Shimmering Tears -->
+              <g class="cat-tear-shimmer">
+                <path
+                  d="M68 103 C63 111 66 119 72 118 C77 117 77 110 73 105 Z"
+                  fill="#9be1ff"
+                  stroke="#6bbbe0"
+                  stroke-width="1.6"
+                />
+                <path
+                  d="M152 103 C157 111 154 119 148 118 C143 117 143 110 147 105 Z"
+                  fill="#9be1ff"
+                  stroke="#6bbbe0"
+                  stroke-width="1.6"
+                />
+              </g>
+
+              <!-- Nose & Quivering Mouth -->
+              <ellipse cx="110" cy="106" rx="4.5" ry="3.2" fill="#ff7ca8" />
+              <path
+                d="M100 116 Q105 112 110 116 Q115 112 120 116"
+                stroke="#4e2b39"
+                stroke-width="3"
+                stroke-linecap="round"
+                fill="none"
+              />
+            </g>
+
+            <!-- EXPRESSION B: Flustered Blushing -->
+            <g class="cat-expr expr-flustered">
+              <!-- Extra Rosy Blushing Cheeks + Doodle Hash Lines -->
+              <ellipse cx="66" cy="110" rx="16" ry="9" fill="#ff84b2" opacity="0.86" />
+              <ellipse cx="154" cy="110" rx="16" ry="9" fill="#ff84b2" opacity="0.86" />
+              <path d="M58 113 L63 106 M65 114 L70 107" stroke="#e45388" stroke-width="2" stroke-linecap="round" />
+              <path d="M148 113 L153 106 M155 114 L160 107" stroke="#e45388" stroke-width="2" stroke-linecap="round" />
+
+              <!-- Squeezed Flustered Eyes (> <) -->
+              <path
+                d="M69 87 L87 95 L69 103"
+                stroke="#4e2b39"
+                stroke-width="3.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M151 87 L133 95 L151 103"
+                stroke="#4e2b39"
+                stroke-width="3.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+
+              <!-- Nose & Wavy Flustered Mouth -->
+              <ellipse cx="110" cy="106" rx="4.5" ry="3.2" fill="#ff7ca8" />
+              <path
+                d="M97 117 Q103 112 108 117 Q113 121 118 116 Q121 113 124 116"
+                stroke="#4e2b39"
+                stroke-width="3"
+                stroke-linecap="round"
+                fill="none"
+              />
+            </g>
+
+            <!-- Animated Sweat Drop -->
+            <path
+              class="cat-sweat"
+              d="M167 66 C167 66 177 79 177 86 C177 92 172.5 96 167 96 C161.5 96 157 92 157 86 C157 79 167 66 167 66 Z"
+              fill="#a6e4ff"
+              stroke="#55a8cf"
+              stroke-width="2.2"
+            />
+
+            <!-- Cute Paws Holding Together -->
+            <ellipse cx="94" cy="162" rx="13" ry="11" fill="#ffffff" stroke="#4e2b39" stroke-width="3.6" />
+            <ellipse cx="126" cy="162" rx="13" ry="11" fill="#ffffff" stroke="#4e2b39" stroke-width="3.6" />
+            <ellipse cx="94" cy="163" rx="5" ry="4" fill="#ffd2e3" />
+            <ellipse cx="126" cy="163" rx="5" ry="4" fill="#ffd2e3" />
+          </svg>
+        </div>
+
+        <h1 class="apology-headline" id="apologyHeadline">still mad at me mahal?</h1>
+
+        <div class="prompt-actions" id="promptActions">
+          <button type="button" class="btn-pill btn-yes" id="yesBtn">YES</button>
+          <button type="button" class="btn-pill btn-no" id="noBtn">NO</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SCREEN 2: FORGIVENESS CELEBRATION & 3-GIFT HUB
+    ====================================================================== -->
+    <section class="screen" id="screen2" aria-label="Forgiveness Celebration and Gifts">
+      <div class="hub-wrap">
+        <h2 class="hub-headline" id="hubHeadline">I knew you'd say yes</h2>
+
+        <!-- Happy Chibi Cat Hugging a Big Pink Heart -->
+        <div class="mascot-stage" aria-hidden="true">
+          <svg class="cat-svg" viewBox="0 0 220 215" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="110" cy="196" rx="60" ry="10" fill="#efbfd2" opacity="0.55" />
+
+            <!-- Sparkles -->
+            <path
+              class="sparkle-twinkle"
+              d="M35 66 L38 56 L41 66 L51 69 L41 72 L38 82 L35 72 L25 69 Z"
+              fill="#ff87b7"
+            />
+            <path
+              class="sparkle-twinkle delay"
+              d="M184 58 L187 49 L190 58 L199 61 L190 64 L187 73 L184 64 L175 61 Z"
+              fill="#ff87b7"
+            />
+
+            <!-- Chibi Body -->
+            <path
+              d="M68 134 C58 148 58 178 76 187 C94 194 126 194 144 187 C162 178 162 148 152 134 Z"
+              fill="#ffffff"
+              stroke="#4e2b39"
+              stroke-width="4"
+              stroke-linejoin="round"
+            />
+            <!-- Happy Tail -->
+            <path
+              d="M153 166 C178 162 188 143 177 131 C170 124 161 132 166 141"
+              fill="none"
+              stroke="#4e2b39"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+
+            <!-- Ears -->
+            <path
+              d="M52 72 L45 30 C44 24 51 20 56 24 L86 48 Z"
+              fill="#ffffff"
+              stroke="#4e2b39"
+              stroke-width="4"
+              stroke-linejoin="round"
+            />
+            <path d="M56 61 L52 36 L75 51 Z" fill="#ffc4da" />
+
+            <path
+              d="M168 72 L175 30 C176 24 169 20 164 24 L134 48 Z"
+              fill="#ffffff"
+              stroke="#4e2b39"
+              stroke-width="4"
+              stroke-linejoin="round"
+            />
+            <path d="M164 61 L168 36 L145 51 Z" fill="#ffc4da" />
+
+            <!-- Head -->
+            <ellipse
+              cx="110"
+              cy="94"
+              rx="66"
+              ry="54"
+              fill="#ffffff"
+              stroke="#4e2b39"
+              stroke-width="4"
+            />
+            <path
+              d="M101 41 Q108 31 112 40 Q117 33 120 42"
+              fill="#ffffff"
+              stroke="#4e2b39"
+              stroke-width="3.4"
+              stroke-linecap="round"
+            />
+
+            <!-- Happy Rosy Cheeks -->
+            <ellipse cx="64" cy="105" rx="14" ry="8" fill="#ff98bf" opacity="0.82" />
+            <ellipse cx="156" cy="105" rx="14" ry="8" fill="#ff98bf" opacity="0.82" />
+
+            <!-- Happy Curved Eyes (^ ^) -->
+            <path
+              d="M68 92 Q79 79 90 92"
+              stroke="#4e2b39"
+              stroke-width="4"
+              stroke-linecap="round"
+              fill="none"
+            />
+            <path
+              d="M130 92 Q141 79 152 92"
+              stroke="#4e2b39"
+              stroke-width="4"
+              stroke-linecap="round"
+              fill="none"
+            />
+
+            <!-- Nose & ":3" Smile -->
+            <ellipse cx="110" cy="100" rx="4.5" ry="3.2" fill="#ff7ca8" />
+            <path
+              d="M98 108 Q104 115 110 107 Q116 115 122 108"
+              stroke="#4e2b39"
+              stroke-width="3.2"
+              stroke-linecap="round"
+              fill="none"
+            />
+
+            <!-- Big Pink Heart Being Hugged -->
+            <g class="hug-heart">
+              <path
+                d="M110 192 C110 192 64 166 64 139 C64 123 77 113 91 113 C101 113 107 119 110 126 C113 119 119 113 129 113 C143 113 156 123 156 139 C156 166 110 192 110 192 Z"
+                fill="#ff78ad"
+                stroke="#4e2b39"
+                stroke-width="3.8"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M80 128 C74 132 73 141 77 147"
+                stroke="#ffd7e8"
+                stroke-width="4"
+                stroke-linecap="round"
+              />
+            </g>
+
+            <!-- Hugging Paws Wrapped Over Heart -->
+            <ellipse cx="75" cy="152" rx="13" ry="10.5" transform="rotate(-18 75 152)" fill="#ffffff" stroke="#4e2b39" stroke-width="3.6" />
+            <ellipse cx="145" cy="152" rx="13" ry="10.5" transform="rotate(18 145 152)" fill="#ffffff" stroke="#4e2b39" stroke-width="3.6" />
+          </svg>
+        </div>
+
+        <p class="hub-subtitle" id="hubSubtitle">I put together three little things just for you...</p>
+
+        <div class="gift-grid" id="giftGrid"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         GIFT 1: CAPTURED MEMORIES (PHOTO SCRAPBOOK)
+    ====================================================================== -->
+    <section class="screen" id="gift1" aria-label="Gift 1: Captured Memories">
+      <div class="scrapbook-wrap">
+        <div class="scrapbook-spread" id="scrapbookSpread"></div>
+
+        <div class="scrapbook-bottom">
+          <h2 class="scrapbook-title" id="scrapbookTitle">Captured memories</h2>
+          <button type="button" class="btn-back-pink" data-go-screen="screen2">Go back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         GIFT 2: SONG PLAYER ("A song that reminds me of us")
+    ====================================================================== -->
+    <section class="screen" id="gift2" aria-label="Gift 2: Song Player">
+      <div class="song-wrap">
+        <h2 class="song-heading" id="songHeading">A song that reminds me of us</h2>
+
+        <div class="player-card">
+          <!-- Left Panel: Spinning Vinyl -->
+          <div class="vinyl-panel">
+            <div class="vinyl-stage" id="vinylStage">
+              <div class="vinyl-disc" id="vinylDisc">
+                <div class="vinyl-grooves"></div>
+                <div class="vinyl-label">
+                  <span class="vinyl-label-title" id="vinylTitle">Always &amp; Forever</span>
+                </div>
+                <div class="vinyl-spindle"></div>
+              </div>
+
+              <!-- Cute Delicate Tonearm -->
+              <svg class="vinyl-tonearm" viewBox="0 0 80 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="56" cy="18" r="12" fill="#ffd4e5" stroke="#8b1e41" stroke-width="2.5" />
+                <circle cx="56" cy="18" r="5" fill="#8b1e41" />
+                <path d="M56 18 L51 64 L32 88" stroke="#683549" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+                <rect x="23" y="83" width="14" height="9" rx="3" transform="rotate(-38 23 83)" fill="#ff85b3" stroke="#683549" stroke-width="2" />
+              </svg>
+            </div>
+            <span class="vinyl-status" id="vinylStatus">Paused — press play</span>
+          </div>
+
+          <!-- Right Panel: YouTube Embed + Custom Pink Media Bar -->
+          <div class="media-panel">
+            <div class="yt-frame-shell">
+              <div class="yt-header">
+                <div class="yt-track-meta">
+                  <div class="yt-track-title" id="trackTitle">Always &amp; Forever</div>
+                  <div class="yt-track-artist" id="trackArtist">Our Cozy Playlist</div>
+                </div>
+                <a class="yt-badge" id="ytExternalLink" href="#" target="_blank" rel="noopener noreferrer">
+                  YouTube
+                </a>
+              </div>
+
+              <div class="yt-player-box">
+                <div id="ytPlayerMount"></div>
+                <div class="yt-fallback-overlay" id="ytFallbackOverlay" hidden>
+                  <button type="button" class="yt-fallback-play" id="ytFallbackPlayBtn" aria-label="Toggle cozy music-box playback">
+                    <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                      <circle cx="24" cy="24" r="21" fill="#ff8ab5" opacity="0.32" />
+                      <path d="M21 31V17L33 24L21 31Z" fill="#ffd6e7" />
+                    </svg>
+                  </button>
+                  <p class="yt-fallback-note" id="ytFallbackNote">
+                    Cozy music-box mode ready — press Play!
+                  </p>
+                  <a class="yt-open-link" id="ytFallbackLink" href="#" target="_blank" rel="noopener noreferrer">
+                    Open track on YouTube
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="pink-media-bar">
+              <button
+                type="button"
+                class="play-pause-btn"
+                id="playPauseBtn"
+                aria-label="Play song"
+                aria-pressed="false"
+              >
+                <svg id="playIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5.14v14l11-7-11-7z" />
+                </svg>
+                <svg id="pauseIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" hidden aria-hidden="true">
+                  <rect x="6" y="5" width="4.5" height="14" rx="1.5" />
+                  <rect x="13.5" y="5" width="4.5" height="14" rx="1.5" />
+                </svg>
+              </button>
+
+              <div class="progress-wrap">
+                <div
+                  class="progress-track"
+                  id="progressTrack"
+                  role="slider"
+                  tabindex="0"
+                  aria-label="Song progress"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="0"
+                >
+                  <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-times">
+                  <span id="currentTimeLabel">0:00</span>
+                  <span id="durationLabel">1:36</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn-back-pink" id="songBackBtn" data-go-screen="screen2">BACK</button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         GIFT 3: LOVE LETTER
+    ====================================================================== -->
+    <section class="screen screen-letter" id="gift3" aria-label="Gift 3: Love Letter">
+      <div class="kiss-layer" id="kissLayer" aria-hidden="true"></div>
+
+      <div class="letter-wrap">
+        <article class="stationery-card">
+          <h2 class="letter-greeting" id="letterGreeting">Dear Love,</h2>
+          <div class="letter-body" id="letterBody"></div>
+          <div class="letter-signoff-wrap">
+            <span class="letter-signoff" id="letterSignoff">Forever yours,</span>
+            <span class="letter-signature" id="letterSignature" hidden></span>
+          </div>
+        </article>
+
+        <button type="button" class="btn-back-pink" data-go-screen="screen2">Go back</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Quick Lightbox Modal for Scrapbook Photos -->
+  <div class="photo-lightbox" id="photoLightbox" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="lightbox-card">
+      <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close photo preview">×</button>
+      <img id="lightboxImg" src="" alt="" />
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* -----------------------------------------------------------------------
+         DOM References & App State
+      ----------------------------------------------------------------------- */
+      const screens = Array.from(document.querySelectorAll('.screen'));
+      const showAllBtn = document.getElementById('showAllBtn');
+      const previewMenu = document.getElementById('previewMenu');
+      const previewChips = Array.from(document.querySelectorAll('.preview-chip'));
+
+      const screen1Cat = document.getElementById('screen1Cat');
+      const apologyHeadline = document.getElementById('apologyHeadline');
+      const yesBtn = document.getElementById('yesBtn');
+      const noBtn = document.getElementById('noBtn');
+
+      const hubHeadline = document.getElementById('hubHeadline');
+      const hubSubtitle = document.getElementById('hubSubtitle');
+      const giftGrid = document.getElementById('giftGrid');
+
+      const scrapbookSpread = document.getElementById('scrapbookSpread');
+      const scrapbookTitle = document.getElementById('scrapbookTitle');
+
+      const photoLightbox = document.getElementById('photoLightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxCaption = document.getElementById('lightboxCaption');
+      const lightboxClose = document.getElementById('lightboxClose');
+
+      const songHeading = document.getElementById('songHeading');
+      const vinylStage = document.getElementById('vinylStage');
+      const vinylDisc = document.getElementById('vinylDisc');
+      const vinylTitle = document.getElementById('vinylTitle');
+      const vinylStatus = document.getElementById('vinylStatus');
+      const trackTitle = document.getElementById('trackTitle');
+      const trackArtist = document.getElementById('trackArtist');
+      const ytExternalLink = document.getElementById('ytExternalLink');
+      const ytFallbackOverlay = document.getElementById('ytFallbackOverlay');
+      const ytFallbackPlayBtn = document.getElementById('ytFallbackPlayBtn');
+      const ytFallbackLink = document.getElementById('ytFallbackLink');
+      const ytFallbackNote = document.getElementById('ytFallbackNote');
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const playIcon = document.getElementById('playIcon');
+      const pauseIcon = document.getElementById('pauseIcon');
+      const progressTrack = document.getElementById('progressTrack');
+      const progressFill = document.getElementById('progressFill');
+      const currentTimeLabel = document.getElementById('currentTimeLabel');
+      const durationLabel = document.getElementById('durationLabel');
+
+      const kissLayer = document.getElementById('kissLayer');
+      const letterGreeting = document.getElementById('letterGreeting');
+      const letterBody = document.getElementById('letterBody');
+      const letterSignoff = document.getElementById('letterSignoff');
+      const letterSignature = document.getElementById('letterSignature');
+
+      let currentScreenId = 'screen1';
+      let screenTransitionToken = 0;
+      let screen1Phase = 'madCheck'; // 'madCheck' -> 'forgivePrompt'
+      let noClickCount = 0;
+      let completedScreen1 = false;
+      let catExprTimer = null;
+
+      /* -----------------------------------------------------------------------
+         Ambient Floating Background Hearts
+      ----------------------------------------------------------------------- */
+      function initAmbientHearts() {
+        const container = document.getElementById('ambientLayer');
+        const colors = ['#ffb3ce', '#ff9ec2', '#ffc6db', '#f79dbf'];
+        const count = 14;
+
+        for (let i = 0; i < count; i += 1) {
+          const span = document.createElement('span');
+          span.className = 'ambient-heart';
+          span.textContent = i % 3 === 0 ? '♡' : '♥';
+          span.style.left = `${(i * 7.3 + (i % 3) * 2.1) % 98}%`;
+          span.style.fontSize = `${14 + (i % 5) * 4}px`;
+          span.style.color = colors[i % colors.length];
+          span.style.animationDuration = `${9 + (i % 5) * 2.3}s`;
+          span.style.animationDelay = `${(i % 6) * 1.3}s`;
+          container.appendChild(span);
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         Screen Transitions (Smooth Fade / Scale)
+      ----------------------------------------------------------------------- */
+      function navigateTo(targetId) {
+        if (!targetId || targetId === currentScreenId) return;
+        const outgoing = document.getElementById(currentScreenId);
+        const incoming = document.getElementById(targetId);
+        if (!incoming) return;
+
+        // Pause audio if leaving Gift 2
+        if (currentScreenId === 'gift2' && targetId !== 'gift2') {
+          songController.pause();
+        }
+
+        // If user returns to screen1 after completing it, reset back to initial prompt
+        if (targetId === 'screen1' && completedScreen1) {
+          resetApologyPrompt();
+        }
+
+        screenTransitionToken += 1;
+        const token = screenTransitionToken;
+
+        previewChips.forEach((chip) => {
+          chip.classList.toggle('is-active', chip.dataset.target === targetId);
+        });
+
+        if (outgoing) {
+          outgoing.classList.remove('is-visible');
+          outgoing.classList.add('is-leaving');
+        }
+
+        setTimeout(() => {
+          if (token !== screenTransitionToken) return;
+          screens.forEach((sc) => {
+            sc.classList.remove('is-active', 'is-visible', 'is-leaving');
+          });
+          incoming.classList.add('is-active');
+          window.scrollTo({ top: 0, behavior: 'auto' });
+
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              if (token !== screenTransitionToken) return;
+              incoming.classList.add('is-visible');
+            });
+          });
+          currentScreenId = targetId;
+
+          if (targetId === 'gift2') {
+            songController.ensureMounted();
+          }
+        }, 220);
+      }
+
+      /* -----------------------------------------------------------------------
+         Preview Bar ("Show all")
+      ----------------------------------------------------------------------- */
+      function setPreviewMenuOpen(open) {
+        previewMenu.hidden = !open;
+        showAllBtn.setAttribute('aria-expanded', String(open));
+      }
+
+      showAllBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setPreviewMenuOpen(previewMenu.hidden);
+      });
+
+      previewChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          setPreviewMenuOpen(false);
+          navigateTo(chip.dataset.target);
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!previewMenu.hidden && !e.target.closest('.preview-nav')) {
+          setPreviewMenuOpen(false);
+        }
+      });
+
+      /* -----------------------------------------------------------------------
+         Screen 1: Cat Expression Alternation & Escalating YES / NO
+      ----------------------------------------------------------------------- */
+      const escalationStages = [
+        { yesFont: '1.2rem', yesPadY: '15px', yesPadX: '42px', noFont: '1.2rem', noPadY: '15px', noPadX: '42px', noOpacity: 1 },
+        { yesFont: '1.45rem', yesPadY: '19px', yesPadX: '56px', noFont: '0.98rem', noPadY: '11px', noPadX: '30px', noOpacity: 0.95 },
+        { yesFont: '1.8rem', yesPadY: '24px', yesPadX: '72px', noFont: '0.84rem', noPadY: '9px', noPadX: '22px', noOpacity: 0.9 },
+        { yesFont: '2.25rem', yesPadY: '32px', yesPadX: 'clamp(44px, 10vw, 94px)', noFont: '0.72rem', noPadY: '7px', noPadX: '15px', noOpacity: 0.8 },
+        { yesFont: 'clamp(2.15rem, 5vw, 2.75rem)', yesPadY: '40px', yesPadX: 'clamp(52px, 13vw, 128px)', noFont: '0.58rem', noPadY: '5px', noPadX: '10px', noOpacity: 0.68 }
+      ];
+
+      function startCatAlternation() {
+        clearInterval(catExprTimer);
+        catExprTimer = setInterval(() => {
+          if (currentScreenId !== 'screen1') return;
+          screen1Cat.classList.toggle('cat-pleading');
+          screen1Cat.classList.toggle('cat-flustered');
+        }, 2400);
+      }
+
+      function joltCatFlustered() {
+        screen1Cat.classList.remove('cat-pleading', 'is-jolted');
+        screen1Cat.classList.add('cat-flustered');
+        void screen1Cat.offsetWidth;
+        screen1Cat.classList.add('is-jolted');
+        startCatAlternation();
+      }
+
+      function applyButtonStage(stageIndex) {
+        const style = escalationStages[stageIndex] || escalationStages[0];
+        yesBtn.classList.remove('is-final');
+        yesBtn.style.setProperty('--yes-font', style.yesFont);
+        yesBtn.style.setProperty('--yes-pad-y', style.yesPadY);
+        yesBtn.style.setProperty('--yes-pad-x', style.yesPadX);
+
+        noBtn.classList.remove('is-gone');
+        noBtn.removeAttribute('aria-hidden');
+        noBtn.tabIndex = 0;
+        noBtn.style.setProperty('--no-font', style.noFont);
+        noBtn.style.setProperty('--no-pad-y', style.noPadY);
+        noBtn.style.setProperty('--no-pad-x', style.noPadX);
+        noBtn.style.setProperty('--no-opacity', String(style.noOpacity));
+      }
+
+      function applyEscalationStep(step) {
+        if (screen1Phase === 'madCheck') {
+          apologyHeadline.textContent = APOLOGY_CONFIG.screen1.initialPrompt;
+          apologyHeadline.classList.remove('is-urgent');
+          applyButtonStage(0);
+          return;
+        }
+
+        const prompts = APOLOGY_CONFIG.screen1.prompts;
+        const clampedStep = Math.min(step, prompts.length - 1);
+        apologyHeadline.textContent = prompts[clampedStep];
+        apologyHeadline.classList.toggle('is-urgent', clampedStep === prompts.length - 1);
+
+        if (clampedStep >= prompts.length - 1) {
+          yesBtn.classList.add('is-final');
+          yesBtn.style.removeProperty('--yes-font');
+          yesBtn.style.removeProperty('--yes-pad-y');
+          yesBtn.style.removeProperty('--yes-pad-x');
+          noBtn.classList.add('is-gone');
+          noBtn.setAttribute('aria-hidden', 'true');
+          noBtn.tabIndex = -1;
+          return;
+        }
+
+        applyButtonStage(clampedStep);
+      }
+
+      function resetApologyPrompt() {
+        screen1Phase = 'madCheck';
+        noClickCount = 0;
+        completedScreen1 = false;
+        applyEscalationStep(0);
+        screen1Cat.classList.remove('cat-flustered', 'is-jolted');
+        screen1Cat.classList.add('cat-pleading');
+      }
+
+      function burstHeartsFromButton(el) {
+        const rect = el.getBoundingClientRect();
+        const originX = rect.left + rect.width / 2;
+        const originY = rect.top + rect.height / 2;
+        const palette = ['#ff5f9e', '#ff8ab5', '#5cd68d', '#ff3b7f', '#ffc0d9'];
+
+        for (let i = 0; i < 20; i += 1) {
+          const heart = document.createElement('span');
+          heart.className = 'burst-heart';
+          heart.textContent = i % 3 === 0 ? '✨' : '♥';
+          heart.style.left = `${originX}px`;
+          heart.style.top = `${originY}px`;
+          heart.style.fontSize = `${16 + (i % 4) * 5}px`;
+          heart.style.color = palette[i % palette.length];
+
+          const angle = (Math.PI * 2 * i) / 20;
+          const dist = 75 + Math.random() * 120;
+          heart.style.setProperty('--bx', `${Math.cos(angle) * dist}px`);
+          heart.style.setProperty('--by', `${Math.sin(angle) * dist - 40}px`);
+          heart.style.setProperty('--brot', `${(Math.random() - 0.5) * 110}deg`);
+
+          document.body.appendChild(heart);
+          setTimeout(() => heart.remove(), 1150);
+        }
+      }
+
+      noBtn.addEventListener('click', () => {
+        if (screen1Phase === 'madCheck') {
+          completedScreen1 = true;
+          burstHeartsFromButton(noBtn);
+          navigateTo('screen2');
+          return;
+        }
+
+        const maxSteps = APOLOGY_CONFIG.screen1.prompts.length - 1;
+        if (noClickCount < maxSteps) {
+          noClickCount += 1;
+          applyEscalationStep(noClickCount);
+          joltCatFlustered();
+        }
+      });
+
+      yesBtn.addEventListener('click', () => {
+        if (screen1Phase === 'madCheck') {
+          screen1Phase = 'forgivePrompt';
+          noClickCount = 0;
+          applyEscalationStep(0);
+          joltCatFlustered();
+          return;
+        }
+
+        completedScreen1 = true;
+        burstHeartsFromButton(yesBtn);
+        navigateTo('screen2');
+      });
+
+      /* -----------------------------------------------------------------------
+         Screen 2: 3-Gift Hub Rendering
+      ----------------------------------------------------------------------- */
+      function buildGiftBoxSvg(accentRibbon, boxTint) {
+        return `
+          <svg class="gift-box-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse cx="60" cy="107" rx="38" ry="6" fill="#f3bfd3" opacity="0.7" />
+            <!-- Box Base -->
+            <rect x="24" y="50" width="72" height="54" rx="10" fill="${boxTint}" stroke="#8b1e41" stroke-width="3" />
+            <!-- Vertical Ribbon on Base -->
+            <rect x="52" y="50" width="16" height="54" fill="${accentRibbon}" stroke="#8b1e41" stroke-width="2.6" />
+            <!-- Box Lid -->
+            <rect x="19" y="37" width="82" height="19" rx="7" fill="#ffd2e4" stroke="#8b1e41" stroke-width="3" />
+            <!-- Lid Ribbon -->
+            <rect x="52" y="37" width="16" height="19" fill="${accentRibbon}" stroke="#8b1e41" stroke-width="2.6" />
+            <!-- Bow Loops -->
+            <path
+              d="M60 37 C46 37 32 28 36 18 C40 10 54 18 60 33 Z"
+              fill="${accentRibbon}"
+              stroke="#8b1e41"
+              stroke-width="2.8"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M60 37 C74 37 88 28 84 18 C80 10 66 18 60 33 Z"
+              fill="${accentRibbon}"
+              stroke="#8b1e41"
+              stroke-width="2.8"
+              stroke-linejoin="round"
+            />
+            <!-- Bow Center Knot -->
+            <circle cx="60" cy="34" r="7" fill="#ff9ac0" stroke="#8b1e41" stroke-width="2.8" />
+            <!-- Cute Gloss Highlight -->
+            <path d="M30 62 V88" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity="0.65" />
+          </svg>
+        `;
+      }
+
+      function renderGiftHub() {
+        hubHeadline.textContent = APOLOGY_CONFIG.screen2.headline;
+        hubSubtitle.textContent = APOLOGY_CONFIG.screen2.subtitle;
+
+        const boxStyles = [
+          { ribbon: '#ff74a7', box: '#ffc4dc' },
+          { ribbon: '#ff6099', box: '#ffb8d5' },
+          { ribbon: '#f45b92', box: '#ffc8de' }
+        ];
+
+        giftGrid.innerHTML = '';
+        APOLOGY_CONFIG.screen2.gifts.forEach((gift, index) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'gift-card';
+          card.setAttribute('aria-label', `${gift.label}: ${gift.hint}`);
+          const palette = boxStyles[index % boxStyles.length];
+
+          card.innerHTML = `
+            ${buildGiftBoxSvg(palette.ribbon, palette.box)}
+            <span class="gift-label">${escapeHtml(gift.label)}</span>
+            <span class="gift-sublabel">${escapeHtml(gift.hint)}</span>
+          `;
+          card.addEventListener('click', () => navigateTo(gift.id));
+          giftGrid.appendChild(card);
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         Gift 1: Photo Scrapbook + Inline SVG Placeholder Art
+      ----------------------------------------------------------------------- */
+      function createPlaceholderSvgDataUri(sceneIndex) {
+        const palettes = [
+          ['#ffe3ee', '#ffb5d0', '#8b1e41'],
+          ['#fff0df', '#ffc0cb', '#7a2845'],
+          ['#fde6f4', '#f79ec4', '#6b2240'],
+          ['#ffe8ea', '#ff9db3', '#7f203d'],
+          ['#f8e6ff', '#ebadd8', '#682452'],
+          ['#fff1e6', '#ffb4c8', '#7d2942']
+        ];
+        const [bg, accent, ink] = palettes[sceneIndex % palettes.length];
+        const scenes = [
+          // 0: Two cozy coffee cups with heart steam
+          `<rect width="240" height="240" fill="${bg}"/>
+           <circle cx="120" cy="120" r="82" fill="#fff9fb" opacity="0.72"/>
+           <path d="M90 88 Q84 74 92 64 M148 88 Q142 74 150 64" stroke="${accent}" stroke-width="4" stroke-linecap="round" fill="none"/>
+           <path d="M120 74 C120 74 109 66 109 59 C109 54 113 51 117 53 C119 54 120 56 120 56 C120 56 121 54 123 53 C127 51 131 54 131 59 C131 66 120 74 120 74 Z" fill="#ff6b9d"/>
+           <rect x="64" y="102" width="44" height="46" rx="10" fill="#ffffff" stroke="${ink}" stroke-width="4"/>
+           <path d="M108 112 H115 C121 112 121 132 115 132 H108" stroke="${ink}" stroke-width="4" fill="none"/>
+           <rect x="130" y="102" width="44" height="46" rx="10" fill="${accent}" stroke="${ink}" stroke-width="4"/>
+           <path d="M174 112 H181 C187 112 187 132 181 132 H174" stroke="${ink}" stroke-width="4" fill="none"/>
+           <line x1="48" y1="156" x2="192" y2="156" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`,
+          // 1: Pastel sunset & two silhouettes/cats
+          `<rect width="240" height="240" fill="${bg}"/>
+           <circle cx="120" cy="112" r="54" fill="${accent}" opacity="0.75"/>
+           <path d="M0 164 Q120 138 240 164 V240 H0 Z" fill="#ff9bc0" opacity="0.6"/>
+           <circle cx="96" cy="150" r="17" fill="#ffffff" stroke="${ink}" stroke-width="3.5"/>
+           <path d="M84 139 L81 124 L93 134 M108 139 L111 124 L99 134" fill="#ffffff" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
+           <circle cx="144" cy="150" r="17" fill="#ffffff" stroke="${ink}" stroke-width="3.5"/>
+           <path d="M132 139 L129 124 L141 134 M156 139 L159 124 L147 134" fill="#ffffff" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
+           <path d="M120 126 C120 126 111 119 111 113 C111 109 114 107 117 109 C119 110 120 112 120 112 C120 112 121 110 123 109 C126 107 129 109 129 113 C129 119 120 126 120 126 Z" fill="#ff4d88"/>`,
+          // 2: Cherry blossom branch & petals
+          `<rect width="240" height="240" fill="${bg}"/>
+           <path d="M16 74 Q92 92 178 52" stroke="${ink}" stroke-width="6" stroke-linecap="round" fill="none"/>
+           <circle cx="72" cy="80" r="16" fill="#ffffff" stroke="${accent}" stroke-width="4"/>
+           <circle cx="72" cy="80" r="5" fill="#ff74a7"/>
+           <circle cx="132" cy="70" r="19" fill="#ffffff" stroke="${accent}" stroke-width="4"/>
+           <circle cx="132" cy="70" r="6" fill="#ff74a7"/>
+           <circle cx="174" cy="54" r="14" fill="#ffffff" stroke="${accent}" stroke-width="4"/>
+           <circle cx="174" cy="54" r="4.5" fill="#ff74a7"/>
+           <ellipse cx="66" cy="154" rx="10" ry="6" transform="rotate(-24 66 154)" fill="#ff9cc2"/>
+           <ellipse cx="148" cy="138" rx="9" ry="5" transform="rotate(28 148 138)" fill="#ff9cc2"/>
+           <ellipse cx="114" cy="178" rx="11" ry="6" transform="rotate(-10 114 178)" fill="#ffb7d3"/>`,
+          // 3: Starry night crescent moon & heart clouds
+          `<rect width="240" height="240" fill="#4f263b"/>
+           <path d="M144 58 A44 44 0 1 0 176 122 A34 34 0 1 1 144 58 Z" fill="#ffe799"/>
+           <circle cx="62" cy="66" r="4" fill="#ffd9ea"/>
+           <circle cx="96" cy="48" r="3" fill="#ffffff"/>
+           <circle cx="182" cy="156" r="4" fill="#ffd9ea"/>
+           <path d="M52 176 Q74 152 100 166 Q126 144 156 164 Q182 152 198 176 Z" fill="${accent}" opacity="0.85"/>`,
+          // 4: Cute Polaroid Bouquet
+          `<rect width="240" height="240" fill="${bg}"/>
+           <path d="M88 124 L120 198 L152 124 Z" fill="#fff5ea" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/>
+           <circle cx="96" cy="102" r="20" fill="#ff84b2" stroke="${ink}" stroke-width="3.5"/>
+           <circle cx="144" cy="102" r="20" fill="#ffb0ce" stroke="${ink}" stroke-width="3.5"/>
+           <circle cx="120" cy="82" r="22" fill="#ff669f" stroke="${ink}" stroke-width="3.5"/>
+           <circle cx="120" cy="112" r="18" fill="#ffd4e5" stroke="${ink}" stroke-width="3.5"/>
+           <path d="M108 148 Q120 156 132 148" stroke="#ff5c96" stroke-width="5" stroke-linecap="round" fill="none"/>`,
+          // 5: Floating heart balloons
+          `<rect width="240" height="240" fill="${bg}"/>
+           <path d="M90 120 Q88 158 118 192 M152 108 Q144 154 118 192" stroke="${ink}" stroke-width="3" fill="none"/>
+           <path d="M88 122 C88 122 58 100 58 78 C58 64 70 56 80 61 C84 63 87 67 88 71 C89 67 92 63 96 61 C106 56 118 64 118 78 C118 100 88 122 88 122 Z" fill="#ff76aa" stroke="${ink}" stroke-width="3.5"/>
+           <path d="M152 110 C152 110 124 90 124 70 C124 58 135 50 144 55 C148 57 151 61 152 64 C153 61 156 57 160 55 C169 50 180 58 180 70 C180 90 152 110 152 110 Z" fill="#ffb3d0" stroke="${ink}" stroke-width="3.5"/>`,
+          // 6: Sweet strawberry shortcake
+          `<rect width="240" height="240" fill="${bg}"/>
+           <ellipse cx="120" cy="176" rx="70" ry="14" fill="#ffffff" stroke="${ink}" stroke-width="3.5"/>
+           <path d="M68 130 H172 L166 170 H74 Z" fill="#fff5ea" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/>
+           <path d="M68 130 Q84 144 102 130 Q120 146 138 130 Q156 144 172 130 V118 H68 Z" fill="#ff9cc2" stroke="${ink}" stroke-width="3.5"/>
+           <path d="M120 82 C108 82 102 95 107 108 C112 118 128 118 133 108 C138 95 132 82 120 82 Z" fill="#ff5478" stroke="${ink}" stroke-width="3.5"/>
+           <path d="M110 82 Q120 72 130 82" stroke="#5cd68d" stroke-width="4" stroke-linecap="round" fill="none"/>`,
+          // 7: Cozy rainy-day umbrella
+          `<rect width="240" height="240" fill="${bg}"/>
+           <path d="M48 122 C48 76 192 76 192 122 Q168 110 144 122 Q120 110 96 122 Q72 110 48 122 Z" fill="#ff84b2" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/>
+           <path d="M120 122 V176 C120 188 136 188 136 176" stroke="${ink}" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+           <circle cx="66" cy="58" r="4" fill="#99dcff"/><circle cx="172" cy="64" r="4" fill="#99dcff"/><circle cx="146" cy="46" r="3.5" fill="#99dcff"/>`,
+          // 8: Cute vinyl & music notes
+          `<rect width="240" height="240" fill="${bg}"/>
+           <circle cx="120" cy="124" r="56" fill="#321d27" stroke="${ink}" stroke-width="4"/>
+           <circle cx="120" cy="124" r="22" fill="#ffa8cb" stroke="#ffffff" stroke-width="3"/>
+           <circle cx="120" cy="124" r="5" fill="#ffffff"/>
+           <path d="M168 74 V46 L192 40 V68" stroke="${ink}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+           <circle cx="163" cy="76" r="6" fill="#ff5c96"/><circle cx="187" cy="70" r="6" fill="#ff5c96"/>`,
+          // 9: Picnic blanket & heart treats
+          `<rect width="240" height="240" fill="${bg}"/>
+           <polygon points="36,184 74,110 166,110 204,184" fill="#ffc4da" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/>
+           <line x1="74" y1="146" x2="166" y2="146" stroke="#ffffff" stroke-width="6" opacity="0.7"/>
+           <line x1="120" y1="110" x2="120" y2="184" stroke="#ffffff" stroke-width="6" opacity="0.7"/>
+           <circle cx="104" cy="134" r="14" fill="#ffffff" stroke="${ink}" stroke-width="3"/>
+           <circle cx="142" cy="152" r="14" fill="#ffffff" stroke="${ink}" stroke-width="3"/>`,
+          // 10: Glowing paper lanterns
+          `<rect width="240" height="240" fill="#51283c"/>
+           <line x1="82" y1="20" x2="82" y2="74" stroke="#ffd4e5" stroke-width="2.5"/>
+           <ellipse cx="82" cy="104" rx="24" ry="32" fill="#ff84b2" stroke="#ffd4e5" stroke-width="3"/>
+           <line x1="158" y1="12" x2="158" y2="90" stroke="#ffd4e5" stroke-width="2.5"/>
+           <ellipse cx="158" cy="122" rx="28" ry="36" fill="#ffb8d5" stroke="#ffffff" stroke-width="3"/>
+           <circle cx="118" cy="52" r="3" fill="#ffe799"/><circle cx="48" cy="156" r="3.5" fill="#ffe799"/>`,
+          // 11: Two kitty paw prints & heart
+          `<rect width="240" height="240" fill="${bg}"/>
+           <ellipse cx="92" cy="142" rx="20" ry="16" fill="#ff9cc2" stroke="${ink}" stroke-width="3.5"/>
+           <circle cx="72" cy="116" r="7" fill="#ff9cc2" stroke="${ink}" stroke-width="3"/>
+           <circle cx="92" cy="108" r="7" fill="#ff9cc2" stroke="${ink}" stroke-width="3"/>
+           <circle cx="112" cy="116" r="7" fill="#ff9cc2" stroke="${ink}" stroke-width="3"/>
+           <path d="M156 144 C156 144 134 128 134 113 C134 103 143 97 151 101 C154 102 156 105 156 108 C156 105 158 102 161 101 C169 97 178 103 178 113 C178 128 156 144 156 144 Z" fill="#ff5f9a" stroke="${ink}" stroke-width="3.5"/>`
+        ];
+
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">${scenes[sceneIndex % scenes.length]}</svg>`;
+        return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+      }
+
+      function resolvePhotoSrc(src, fallbackIndex) {
+        return src && src.trim() ? src.trim() : createPlaceholderSvgDataUri(fallbackIndex);
+      }
+
+      function createImgElement(item, fallbackIndex) {
+        const img = document.createElement('img');
+        const fallbackUri = createPlaceholderSvgDataUri(fallbackIndex);
+        img.src = resolvePhotoSrc(item.src, fallbackIndex);
+        img.alt = item.alt || 'Memory photo';
+        img.loading = 'lazy';
+        img.addEventListener('error', () => {
+          if (img.src !== fallbackUri) {
+            img.src = fallbackUri;
+          }
+        });
+        return img;
+      }
+
+      function openLightbox(src, caption) {
+        lightboxImg.src = src;
+        lightboxCaption.textContent = caption || 'Captured memories';
+        photoLightbox.classList.add('is-open');
+        photoLightbox.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeLightbox() {
+        photoLightbox.classList.remove('is-open');
+        photoLightbox.setAttribute('aria-hidden', 'true');
+      }
+
+      lightboxClose.addEventListener('click', closeLightbox);
+      photoLightbox.addEventListener('click', (e) => {
+        if (e.target === photoLightbox) closeLightbox();
+      });
+
+      function buildPolaroidColumn(items, caption, isRight, baseIndex) {
+        const col = document.createElement('div');
+        col.className = 'polaroid-column';
+
+        const cluster = document.createElement('div');
+        cluster.className = `polaroid-cluster${isRight ? ' is-right' : ''}`;
+
+        const tilts = isRight ? ['4.5deg', '-4deg'] : ['-5deg', '4deg'];
+        items.slice(0, 2).forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'polaroid-card';
+          card.style.setProperty('--tilt', tilts[idx % tilts.length]);
+
+          const slot = document.createElement('div');
+          slot.className = 'photo-slot';
+          const img = createImgElement(item, baseIndex + idx);
+          slot.appendChild(img);
+
+          const note = document.createElement('span');
+          note.className = 'polaroid-note';
+          note.textContent = item.note || caption;
+
+          card.appendChild(slot);
+          card.appendChild(note);
+          card.addEventListener('click', () => openLightbox(img.src, item.note || caption));
+          cluster.appendChild(card);
+        });
+
+        const captionEl = document.createElement('p');
+        captionEl.className = 'scrapbook-caption';
+        captionEl.textContent = caption;
+
+        col.appendChild(cluster);
+        col.appendChild(captionEl);
+        return col;
+      }
+
+      function renderScrapbook() {
+        const cfg = APOLOGY_CONFIG.scrapbook;
+        scrapbookTitle.textContent = cfg.title;
+        scrapbookSpread.innerHTML = '';
+
+        // Left 2 Polaroids
+        scrapbookSpread.appendChild(buildPolaroidColumn(cfg.leftPolaroids, cfg.leftCaption, false, 0));
+
+        // Center Twin 4-Photo Photobooth Strips
+        const boothPair = document.createElement('div');
+        boothPair.className = 'photobooth-pair';
+        const stripTilts = ['-2.2deg', '2.2deg'];
+
+        cfg.centerStrips.slice(0, 2).forEach((stripFrames, sIdx) => {
+          const strip = document.createElement('div');
+          strip.className = 'photobooth-strip';
+          strip.style.setProperty('--strip-tilt', stripTilts[sIdx]);
+
+          stripFrames.slice(0, 4).forEach((frameItem, fIdx) => {
+            const frame = document.createElement('div');
+            frame.className = 'strip-frame';
+            const img = createImgElement(frameItem, 2 + sIdx * 4 + fIdx);
+            frame.appendChild(img);
+            frame.addEventListener('click', () => openLightbox(img.src, cfg.title));
+            strip.appendChild(frame);
+          });
+
+          const footer = document.createElement('span');
+          footer.className = 'strip-footer';
+          footer.textContent = sIdx === 0 ? '♥ us ♥' : '★ memories ★';
+          strip.appendChild(footer);
+
+          boothPair.appendChild(strip);
+        });
+
+        scrapbookSpread.appendChild(boothPair);
+
+        // Right 2 Polaroids
+        scrapbookSpread.appendChild(buildPolaroidColumn(cfg.rightPolaroids, cfg.rightCaption, true, 10));
+      }
+
+      /* -----------------------------------------------------------------------
+         Gift 2: Song Player (YouTube IFrame API + Cozy Web Audio Fallback)
+      ----------------------------------------------------------------------- */
+      function extractYouTubeId(input) {
+        if (!input) return '';
+        const trimmed = input.trim();
+        if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+        const match = trimmed.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        return match ? match[1] : '';
+      }
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec || 0));
+        const mins = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${mins}:${rem < 10 ? '0' : ''}${rem}`;
+      }
+
+      const songController = (() => {
+        let ytPlayer = null;
+        let ytReady = false;
+        let ytFailed = false;
+        let mounted = false;
+        let isPlaying = false;
+        let useFallbackMode = false;
+
+        let currentTime = 0;
+        let duration = APOLOGY_CONFIG.song.fallbackDurationSeconds || 96;
+        let tickTimer = null;
+
+        // Gentle Web Audio API music-box fallback
+        let audioCtx = null;
+        let chimeInterval = null;
+        let noteStep = 0;
+        let htmlAudio = null;
+
+        const melodyNotes = [
+          523.25, 659.25, 783.99, 659.25, // C5 E5 G5 E5
+          587.33, 698.46, 880.0, 698.46,  // D5 F5 A5 F5
+          493.88, 659.25, 783.99, 659.25, // B4 E5 G5 E5
+          523.25, 659.25, 783.99, 1046.5  // C5 E5 G5 C6
+        ];
+
+        function playChimeNote(freq) {
+          try {
+            if (!audioCtx) {
+              const Ctx = window.AudioContext || window.webkitAudioContext;
+              if (!Ctx) return;
+              audioCtx = new Ctx();
+            }
+            if (audioCtx.state === 'suspended') {
+              audioCtx.resume();
+            }
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.055, now + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.76);
+          } catch (_err) {
+            // AudioContext blocked or unsupported; progress bar & vinyl still animate cleanly
+          }
+        }
+
+        function startChimes() {
+          stopChimes();
+          playChimeNote(melodyNotes[noteStep % melodyNotes.length]);
+          noteStep += 1;
+          chimeInterval = setInterval(() => {
+            playChimeNote(melodyNotes[noteStep % melodyNotes.length]);
+            noteStep += 1;
+          }, 560);
+        }
+
+        function stopChimes() {
+          if (chimeInterval) {
+            clearInterval(chimeInterval);
+            chimeInterval = null;
+          }
+        }
+
+        function syncUI() {
+          vinylDisc.classList.toggle('is-spinning', isPlaying);
+          vinylStage.classList.toggle('is-playing', isPlaying);
+          vinylStatus.textContent = isPlaying ? 'Now playing ♪' : 'Paused — press play';
+
+          playIcon.hidden = isPlaying;
+          pauseIcon.hidden = !isPlaying;
+          playPauseBtn.setAttribute('aria-pressed', String(isPlaying));
+          playPauseBtn.setAttribute('aria-label', isPlaying ? 'Pause song' : 'Play song');
+
+          const safeDur = duration > 0 ? duration : 1;
+          const pct = Math.min(100, Math.max(0, (currentTime / safeDur) * 100));
+          progressFill.style.width = `${pct}%`;
+          progressTrack.setAttribute('aria-valuenow', String(Math.round(pct)));
+          currentTimeLabel.textContent = formatTime(currentTime);
+          durationLabel.textContent = formatTime(safeDur);
+        }
+
+        function startProgressTicker() {
+          stopProgressTicker();
+          tickTimer = setInterval(() => {
+            if (!isPlaying) return;
+            if (htmlAudio) {
+              currentTime = htmlAudio.currentTime || 0;
+              duration = htmlAudio.duration || duration;
+            } else if (ytReady && !useFallbackMode && ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
+              currentTime = ytPlayer.getCurrentTime() || 0;
+              const ytDur = ytPlayer.getDuration();
+              if (ytDur && ytDur > 0) duration = ytDur;
+            } else {
+              currentTime += 0.25;
+              if (currentTime >= duration) {
+                currentTime = 0;
+              }
+            }
+            syncUI();
+          }, 250);
+        }
+
+        function stopProgressTicker() {
+          if (tickTimer) {
+            clearInterval(tickTimer);
+            tickTimer = null;
+          }
+        }
+
+        function activateFallback(reason) {
+          useFallbackMode = true;
+          ytFallbackOverlay.hidden = false;
+          if (reason) {
+            ytFallbackNote.textContent = reason;
+          }
+          syncUI();
+        }
+
+        function mountYouTube() {
+          const ytId = extractYouTubeId(APOLOGY_CONFIG.song.youtubeUrl);
+          const customAudio = (APOLOGY_CONFIG.song.audioUrl || '').trim();
+
+          if (customAudio) {
+            htmlAudio = new Audio(customAudio);
+            htmlAudio.loop = true;
+            htmlAudio.addEventListener('loadedmetadata', () => {
+              duration = htmlAudio.duration || duration;
+              syncUI();
+            });
+            activateFallback('Playing configured audio track below.');
+            return;
+          }
+
+          if (!ytId) {
+            activateFallback('No YouTube video configured — playing cozy melody mode.');
+            return;
+          }
+
+          // On file:// or offline environments YouTube IFrame API can fail; detect gracefully
+          if (window.location.protocol === 'file:') {
+            activateFallback('Opened locally — cozy music-box player is active below (or run via localhost for live YouTube embed).');
+            return;
+          }
+
+          let loadTimedOut = false;
+          const fallbackTimer = setTimeout(() => {
+            if (!ytReady) {
+              loadTimedOut = true;
+              ytFailed = true;
+              activateFallback('Cozy music-box player ready — press Play!');
+            }
+          }, 3500);
+
+          window.onYouTubeIframeAPIReady = () => {
+            if (loadTimedOut || ytPlayer) return;
+            try {
+              ytPlayer = new window.YT.Player('ytPlayerMount', {
+                videoId: ytId,
+                playerVars: {
+                  rel: 0,
+                  modestbranding: 1,
+                  playsinline: 1
+                },
+                events: {
+                  onReady: (ev) => {
+                    clearTimeout(fallbackTimer);
+                    ytReady = true;
+                    const ytDur = ev.target.getDuration();
+                    if (ytDur && ytDur > 0) duration = ytDur;
+                    if (typeof ev.target.getVideoData === 'function') {
+                      const data = ev.target.getVideoData();
+                      if (data && data.title) {
+                        vinylTitle.textContent = data.title;
+                        trackTitle.textContent = data.title;
+                      }
+                      if (data && data.author) {
+                        trackArtist.textContent = data.author;
+                      }
+                    }
+                    syncUI();
+                  },
+                  onStateChange: (ev) => {
+                    if (!window.YT || useFallbackMode) return;
+                    if (ev.data === window.YT.PlayerState.PLAYING) {
+                      isPlaying = true;
+                      startProgressTicker();
+                      syncUI();
+                    } else if (
+                      ev.data === window.YT.PlayerState.PAUSED ||
+                      ev.data === window.YT.PlayerState.ENDED
+                    ) {
+                      isPlaying = false;
+                      stopProgressTicker();
+                      syncUI();
+                    }
+                  },
+                  onError: () => {
+                    clearTimeout(fallbackTimer);
+                    ytFailed = true;
+                    activateFallback('Cozy music-box player ready — press Play!');
+                  }
+                }
+              });
+            } catch (_err) {
+              clearTimeout(fallbackTimer);
+              activateFallback('Cozy music-box player ready — press Play!');
+            }
+          };
+
+          if (window.YT && window.YT.Player) {
+            window.onYouTubeIframeAPIReady();
+            return;
+          }
+
+          const tag = document.createElement('script');
+          tag.src = 'https://www.youtube.com/iframe_api';
+          tag.onerror = () => {
+            clearTimeout(fallbackTimer);
+            ytFailed = true;
+            activateFallback('Cozy music-box player ready — press Play!');
+          };
+          document.head.appendChild(tag);
+        }
+
+        return {
+          initMetadata() {
+            const cfg = APOLOGY_CONFIG.song;
+            songHeading.textContent = cfg.heading;
+            vinylTitle.textContent = cfg.title;
+            trackTitle.textContent = cfg.title;
+            trackArtist.textContent = cfg.artist;
+            const ytId = extractYouTubeId(cfg.youtubeUrl);
+            const watchUrl = ytId ? `https://www.youtube.com/watch?v=${ytId}` : 'https://www.youtube.com/';
+            ytExternalLink.href = watchUrl;
+            ytFallbackLink.href = watchUrl;
+            syncUI();
+          },
+          ensureMounted() {
+            if (mounted) return;
+            mounted = true;
+            mountYouTube();
+          },
+          play() {
+            isPlaying = true;
+            if (htmlAudio) {
+              htmlAudio.play().catch(() => {});
+            } else if (ytReady && !useFallbackMode && !ytFailed && ytPlayer) {
+              ytPlayer.playVideo();
+            } else {
+              useFallbackMode = true;
+              startChimes();
+            }
+            startProgressTicker();
+            syncUI();
+          },
+          pause() {
+            isPlaying = false;
+            if (htmlAudio) {
+              htmlAudio.pause();
+            } else if (ytReady && !useFallbackMode && ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+              ytPlayer.pauseVideo();
+            }
+            stopChimes();
+            stopProgressTicker();
+            syncUI();
+          },
+          toggle() {
+            if (isPlaying) {
+              this.pause();
+            } else {
+              this.play();
+            }
+          },
+          seekFraction(fraction) {
+            const clamped = Math.min(1, Math.max(0, fraction));
+            currentTime = clamped * duration;
+            if (htmlAudio) {
+              htmlAudio.currentTime = currentTime;
+            } else if (ytReady && !useFallbackMode && ytPlayer && typeof ytPlayer.seekTo === 'function') {
+              ytPlayer.seekTo(currentTime, true);
+            }
+            syncUI();
+          }
+        };
+      })();
+
+      playPauseBtn.addEventListener('click', () => {
+        songController.toggle();
+      });
+
+      ytFallbackPlayBtn.addEventListener('click', () => {
+        songController.toggle();
+      });
+
+      progressTrack.addEventListener('click', (e) => {
+        const rect = progressTrack.getBoundingClientRect();
+        if (!rect.width) return;
+        songController.seekFraction((e.clientX - rect.left) / rect.width);
+      });
+
+      progressTrack.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          const nowPct = Number(progressTrack.getAttribute('aria-valuenow') || 0) / 100;
+          songController.seekFraction(nowPct + 0.05);
+        } else if (e.key === 'ArrowLeft') {
+          const nowPct = Number(progressTrack.getAttribute('aria-valuenow') || 0) / 100;
+          songController.seekFraction(nowPct - 0.05);
+        }
+      });
+
+      /* -----------------------------------------------------------------------
+         Gift 3: Love Letter & Scattered Lipstick Kiss Marks
+      ----------------------------------------------------------------------- */
+      function buildKissMarkSvg(color) {
+        return `
+          <svg viewBox="0 0 120 78" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Upper Lip (Cupid's Bow) -->
+            <path
+              d="M12 37 C25 22 41 12 52 17 C56 19 59 23 60 25 C61 23 64 19 68 17 C79 12 95 22 108 37 C94 34 78 36 60 39 C42 36 26 34 12 37 Z"
+              fill="${color}"
+            />
+            <!-- Lower Lip -->
+            <path
+              d="M16 43 C36 41 84 41 104 43 C94 61 77 69 60 69 C43 69 26 61 16 43 Z"
+              fill="${color}"
+            />
+            <!-- Delicate Lip Texture Creases -->
+            <path
+              d="M36 52 Q38 60 35 64 M50 53 Q51 62 49 67 M63 53 Q64 63 62 67 M76 52 Q76 60 79 64 M43 24 Q45 30 44 34 M77 24 Q75 30 76 34"
+              stroke="#fff4f7"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              opacity="0.65"
+            />
+          </svg>
+        `;
+      }
+
+      function renderKissMarks() {
+        const placements = [
+          { top: '4%', left: '3%', rot: '-22deg', color: '#dc3d5e', op: 0.78 },
+          { top: '12%', right: '4%', rot: '18deg', color: '#e24669', op: 0.8 },
+          { top: '28%', left: '2%', rot: '14deg', color: '#d43356', op: 0.65 },
+          { top: '34%', right: '2.5%', rot: '-26deg', color: '#e24669', op: 0.7 },
+          { top: '56%', left: '3.5%', rot: '-16deg', color: '#e24669', op: 0.72 },
+          { top: '62%', right: '3%', rot: '22deg', color: '#d43356', op: 0.74 },
+          { bottom: '8%', left: '5%', rot: '24deg', color: '#dc3d5e', op: 0.8 },
+          { bottom: '6%', right: '5%', rot: '-18deg', color: '#dc3d5e', op: 0.82 },
+          { top: '6%', left: '24%', rot: '11deg', color: '#e75a7a', op: 0.45 },
+          { bottom: '4%', left: '28%', rot: '-12deg', color: '#e75a7a', op: 0.45 }
+        ];
+
+        kissLayer.innerHTML = '';
+        placements.forEach((pos) => {
+          const el = document.createElement('div');
+          el.className = 'kiss-mark';
+          if (pos.top) el.style.top = pos.top;
+          if (pos.bottom) el.style.bottom = pos.bottom;
+          if (pos.left) el.style.left = pos.left;
+          if (pos.right) el.style.right = pos.right;
+          el.style.setProperty('--k-rot', pos.rot);
+          el.style.setProperty('--k-op', String(pos.op));
+          el.innerHTML = buildKissMarkSvg(pos.color);
+          kissLayer.appendChild(el);
+        });
+      }
+
+      function renderLoveLetter() {
+        const cfg = APOLOGY_CONFIG.loveLetter;
+        const recipient = (APOLOGY_CONFIG.recipientName || 'Love').trim();
+        letterGreeting.textContent = `${cfg.greetingPrefix || 'Dear'} ${recipient},`;
+
+        letterBody.innerHTML = '';
+        cfg.paragraphs.forEach((text) => {
+          const p = document.createElement('p');
+          p.textContent = text;
+          letterBody.appendChild(p);
+        });
+
+        letterSignoff.textContent = cfg.signOff || 'Forever yours,';
+        const sig = (APOLOGY_CONFIG.senderName || '').trim();
+        if (sig) {
+          letterSignature.textContent = sig;
+          letterSignature.hidden = false;
+        } else {
+          letterSignature.hidden = true;
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         Shared Back Buttons & Utility Helpers
+      ----------------------------------------------------------------------- */
+      document.querySelectorAll('[data-go-screen]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          navigateTo(btn.getAttribute('data-go-screen'));
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (photoLightbox.classList.contains('is-open')) {
+            closeLightbox();
+          } else if (!previewMenu.hidden) {
+            setPreviewMenuOpen(false);
+          }
+        }
+      });
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /* -----------------------------------------------------------------------
+         Initialize App
+      ----------------------------------------------------------------------- */
+      function init() {
+        yesBtn.textContent = APOLOGY_CONFIG.screen1.yesLabel || 'YES';
+        noBtn.textContent = APOLOGY_CONFIG.screen1.noLabel || 'NO';
+        applyEscalationStep(0);
+        startCatAlternation();
+        initAmbientHearts();
+        renderGiftHub();
+        renderScrapbook();
+        songController.initMetadata();
+        renderKissMarks();
+        renderLoveLetter();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
